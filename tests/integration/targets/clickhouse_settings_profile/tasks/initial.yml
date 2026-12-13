@@ -188,7 +188,7 @@
     that:
       - result.changed == false
 
-- name: Create settings profile passing int
+- name: Create settings profile passing int - true
   community.clickhouse.clickhouse_settings_profile:
     name: test_profile
     settings:
@@ -201,16 +201,64 @@
     that:
       - result.changed == true
 
-- name: Check
-  community.clickhouse.clickhouse_client:
-    execute: "show create settings profile test_profile"
+- name: Create settings profile passing int - true - idempotency
+  community.clickhouse.clickhouse_settings_profile:
+    name: test_profile
+    settings:
+      format_regexp_skip_unmatched:
+        value: 1
+  register: result
 
-- name: Create settings profile passing bool - idempotency
+- name: Check the return values
+  ansible.builtin.assert:
+    that:
+      - result.changed == false
+
+- name: Create settings profile passing bool - true - idempotency
   community.clickhouse.clickhouse_settings_profile:
     name: test_profile
     settings:
       format_regexp_skip_unmatched:
         value: true
+  register: result
+
+- name: Check the return values
+  ansible.builtin.assert:
+    that:
+      - result.changed == false
+
+- name: Create settings profile passing int - false
+  community.clickhouse.clickhouse_settings_profile:
+    name: test_profile
+    settings:
+      format_regexp_skip_unmatched:
+        value: 0
+  register: result
+
+- name: Check the return values
+  ansible.builtin.assert:
+    that:
+      - result.changed == true
+
+- name: Create settings profile passing int - false - idempotency
+  community.clickhouse.clickhouse_settings_profile:
+    name: test_profile
+    settings:
+      format_regexp_skip_unmatched:
+        value: 0
+  register: result
+
+- name: Check the return values
+  ansible.builtin.assert:
+    that:
+      - result.changed == false
+
+- name: Create settings profile passing bool - false - idempotency
+  community.clickhouse.clickhouse_settings_profile:
+    name: test_profile
+    settings:
+      format_regexp_skip_unmatched:
+        value: false
   register: result
 
 - name: Check the return values
